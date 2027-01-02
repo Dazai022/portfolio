@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <title>Rishit Gurram portfolio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gloock&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem('site-theme') === 'light') document.documentElement.classList.add('light'); } catch {}</script>
 <style>
-:root{--bg:#0e0b16;--fg:#f4eff8;--mute:#a79fba;--blue:#8d7bea;--orange:#ffb49a;--paper:#f1ecf5;--ink:#120e1d;--d:'Bricolage Grotesque',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace;--e:cubic-bezier(.7,0,.2,1);color-scheme:dark}
+:root{--hot:var(--orange);--bg:#0e0b16;--fg:#f4eff8;--mute:#a79fba;--blue:#8d7bea;--orange:#ffb49a;--paper:#f1ecf5;--ink:#120e1d;--d:'Gloock',Georgia,serif;--m:'IBM Plex Mono',ui-monospace,monospace;--e:cubic-bezier(.7,0,.2,1);color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--fg);font:400 14px/1.7 var(--m);overflow-x:clip}
 a{color:inherit;text-decoration:none}
@@ -117,7 +118,7 @@ body{background:transparent}
 <div id="bar"></div><div id="cur"></div>
 <nav class="gut">
   <button id="quick">30-sec view</button>
-  <div><a href="#inside" data-s>Inside</a><a href="#work" data-s>Work</a><a href="#about" data-s>About</a><a href="#contact" data-s>Contact</a><a href="#contact" id="navcv" data-s>Resume</a></div>
+  <div><a href="#inside" data-s>Inside</a><a href="#work" data-s>Work</a><a href="#about" data-s>About</a><a href="#contact" data-s>Contact</a><a href="#contact" id="navcv" data-s>Resume</a><button id="theme" type="button"></button></div>
 </nav>
 <canvas id="gl" aria-hidden="true"></canvas>
 
@@ -514,9 +515,9 @@ function insideFx(dt, p){
   if (now_ !== step) { step = now_; calls.classList.remove('on'); clearTimeout(swapT); if (step >= 0) { swapT = setTimeout(() => { calls.querySelectorAll('span').forEach((e,i) => e.textContent = PARTS[step][i]); tagAt.length = 0; shown = step; }, 250); } }
   calls.classList.toggle('on', live && shown === step);
   if (!anchors || r.bottom < 0 || r.top > innerHeight) return;
-  const W_ = innerWidth, H_ = innerHeight, at = anchors(), paths = calls.querySelectorAll('path'), tags = calls.querySelectorAll('span');
+  const W_ = innerWidth, H_ = innerHeight, at = anchors(Math.max(0, shown)), paths = calls.querySelectorAll('path'), tags = calls.querySelectorAll('span');
   const title = document.querySelector('#inside h2').getBoundingClientRect(), dots = calls.querySelectorAll('circle');
-  [[-130,-120],[60,-150],[90,120]].forEach(([dx,dy],i) => {
+  [ [[-130,-120],[-20,-150],[-30,130]], [[-170,-130],[50,-150],[-20,160]], [[-60,150],[-30,-150],[90,120]] ][Math.max(0, shown)].forEach(([dx,dy],i) => {
     const [x,y] = at[i], tw = tags[i].offsetWidth || 80;
     let lx = Math.max(16, Math.min(W_ - tw - 60, x + dx)), ly = Math.max(90, Math.min(H_ - 60, y + dy));
     if (lx < title.left + title.width*.9 + 16) ly = Math.max(ly, title.bottom + 26);   // labels stay clear of the heading
@@ -932,23 +933,66 @@ add(body, box(.34,1.46,.7,.14), anod, -1.5);
 [[-1.5,.5],[-1.5,-.5],[1.5,.55],[1.5,-.55]].forEach(([x,y]) => { add(body, new THREE.CylinderGeometry(.075,.075,.04,24), steel, x,y,.385).rotation.x = Math.PI/2; add(body, box(.09,.018,.012), black, x,y,.41).rotation.z = rnd()*3; });
 add(body, new THREE.TorusGeometry(.2,.055,20,48), steel, -1.82);
 
-// circuit board
-const pcb = tex(1536,704,(g,w,h) => {
-  g.fillStyle='#0b3a2e'; g.fillRect(0,0,w,h);
-  g.lineWidth=4; g.lineJoin='round';
-  for (let i=0;i<130;i++){ let x=rnd()*w, y=rnd()*h; g.strokeStyle = rnd()>.5?'#17604a':'#1d7458'; g.beginPath(); g.moveTo(x,y); x+=rnd()*260-130; g.lineTo(x,y); const d=rnd()*90-45; x+=Math.abs(d); y+=d; g.lineTo(x,y); x+=rnd()*200; g.lineTo(x,y); g.stroke(); g.fillStyle='#d9a94a'; g.beginPath(); g.arc(x,y,8,0,7); g.fill(); g.fillStyle='#06231b'; g.beginPath(); g.arc(x,y,3,0,7); g.fill(); }
-  g.fillStyle='#e8efe9'; g.font='500 26px monospace'; ['U1','U2','C4','C7','R12','R3','Y1','D1','TP5','J1'].forEach((t,i) => g.fillText(t, 70+i*142, i%2?52:660));
-  g.font='700 34px monospace'; g.fillText('REV.6   MADE IN BENGALURU', 420, 612);
-});
-add(board, box(2.74,1.24,.07), [black,black,black,black, M({map:pcb, roughness:.38, clearcoat:.6}), M({color:'#0b3a2e', roughness:.4})], -.02);
-const chip = (w,h,x,a,b) => { add(chips, box(w,h,.13,.02), black, x,0,.105);
-  print(chips, w*.92,h*.92, (g,W,H) => { g.fillStyle='#9aa0ad'; g.textAlign='center'; g.font='700 80px monospace'; g.fillText(a,W/2,H*.45); g.font='500 44px monospace'; g.fillText(b,W/2,H*.68); g.beginPath(); g.arc(50,H-50,20,0,7); g.fill(); }, x,0,.172);
-  const n = 9; for (let i=0;i<n;i++) [-1,1].forEach(s => add(chips, box(.038,.11,.025), steel, x-w/2+.07+i*(w-.14)/(n-1), s*(h/2+.045), .055)); };
-chip(.94,.76,-.52,'TN64G','NAND 2619'); chip(.58,.58,.55,'PS2251','CTRL');
-const part = (x,y,mid,w=.13,h=.075) => { add(chips, box(w*.55,h,.07), mid, x,y,.075); [-1,1].forEach(s => add(chips, box(w*.24,h+.004,.074), steel, x+s*w*.39,y,.075)); };
-const tan = M({color:'#a8825a', roughness:.5});
-[[-1.2,.45],[-1.2,.3],[-1.2,-.3],[-1.2,-.45],[.06,.4],[.06,.25],[.06,-.4],[1.02,.45],[1.02,.3],[1.02,-.45],[.45,.47],[.68,.47],[.45,-.47],[.68,-.47],[-.35,.52],[-.7,-.52]].forEach(([x,y],i) => part(x,y,i%3?tan:black));
-add(chips, box(.3,.19,.1,.05), steel, 1.08,-.18,.09);
+// circuit board: one drawing gives the colour, and matching ones tell the light which bits are metal and raised
+const BW = 2048, BH = 928, bx = x => (x + 1.37)/2.74*BW, by = y => (.62 - y)/1.24*BH;
+const PASSIVE = [[-1.2,.45],[-1.2,.3],[-1.2,-.3],[-1.2,-.45],[.06,.4],[.06,.25],[.06,-.4],[1.02,.45],[1.02,.3],[1.02,-.45],[.45,.47],[.68,.47],[.45,-.47],[.68,-.47],[-.35,.52],[-.7,-.52],[-.52,.52],[-.9,.52],[-.52,-.52],[-.9,-.52],[.2,-.4],[.93,.14],[.93,.02],[-1.07,.06],[-1.07,-.08]];
+const board2d = kind => tex(BW, BH, (g,w,h) => {
+  const col = kind === 'colour', metalMap = kind === 'metal';
+  g.fillStyle = col ? '#08332a' : metalMap ? '#000' : '#404040'; g.fillRect(0,0,w,h);
+  const copper = col ? '#1f8a6a' : metalMap ? '#555' : '#787878', goldC = col ? '#e8b85a' : metalMap ? '#fff' : '#a8a8a8', ink = col ? '#e9f1ec' : metalMap ? '#000' : '#8a8a8a';
+  if (col) { g.strokeStyle = '#0b3d31'; g.lineWidth = 2; for (let i=-h; i<w; i+=22) { g.beginPath(); g.moveTo(i,0); g.lineTo(i+h,h); g.stroke(); } }
+  const via = (x,y,r=7) => { g.fillStyle = goldC; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.fillStyle = col ? '#03140f' : '#000'; g.beginPath(); g.arc(x,y,r*.42,0,7); g.fill(); };
+  // bundles of parallel traces with 45 degree bends, the way a real layout routes a bus
+  const bus = (x,y,x2,y2,n,gap) => { g.strokeStyle = copper; g.lineWidth = 5; g.lineJoin = 'round';
+    for (let i=0;i<n;i++) { const o = (i-(n-1)/2)*gap, dy = y2-y, d = Math.abs(dy), mid = (x+x2)/2 - d/2 + o*Math.sign(dy||1)*-.42;
+      g.beginPath(); g.moveTo(x,y+o); g.lineTo(mid,y+o); g.lineTo(mid+d,y2+o); g.lineTo(x2,y2+o); g.stroke(); via(x,y+o,5); via(x2,y2+o,5); } };
+  bus(bx(-1.28),by(.1),bx(-1.03),by(.22),6,16); bus(bx(-.02),by(.16),bx(.24),by(.06),9,15); bus(bx(-.02),by(-.18),bx(.24),by(-.12),7,15);
+  bus(bx(.86),by(.06),bx(1.2),by(.02),4,26); bus(bx(-1.15),by(-.18),bx(-1.03),by(-.26),5,16);
+  bus(bx(-.9),by(.47),bx(.3),by(.56),3,14); bus(bx(-.9),by(-.47),bx(.25),by(-.55),3,14);
+  for (let i=0;i<190;i++) via(30+rnd()*(w-60), rnd() > .5 ? 14+rnd()*40 : h-14-rnd()*40, 5);
+  // solder pads under every small part
+  g.fillStyle = goldC; PASSIVE.forEach(([x,y]) => [-.05,.05].forEach(d => g.fillRect(bx(x+d)-17, by(y)-31, 34, 62)));
+  // gold fingers at the plug end, and plated mounting holes
+  for (let i=0;i<5;i++) g.fillRect(w-70, by(.34-i*.17)-26, 70, 50);
+  [[-1.28,.53],[-1.28,-.53],[1.24,.53],[1.24,-.53]].forEach(([x,y]) => via(bx(x),by(y),26));
+  [[.16,.14],[.16,-.28],[.9,-.3],[-1.05,.18]].forEach(([x,y]) => via(bx(x),by(y),13));
+  // silkscreen
+  g.strokeStyle = ink; g.lineWidth = 3; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  [[-.52,0,1.04,.98],[.55,0,.78,.78]].forEach(([x,y,wd,ht]) => { g.strokeRect(bx(x-wd/2), by(y+ht/2), wd/2.74*w, ht/1.24*h); g.beginPath(); g.arc(bx(x-wd/2)-14, by(y+ht/2)+8, 8, 0, 7); g.fill(); });
+  g.font = '600 24px monospace';
+  PASSIVE.forEach(([x,y],i) => g.fillText((i%3 ? 'C' : 'R') + (i+1), bx(x) + (x < -1.1 ? 78 : x > 1 ? -76 : 0), by(y) + (x < -1.1 || x > 1 ? 0 : y > 0 ? 50 : -50)));
+  g.fillText('U1', bx(-1.04), by(.53)); g.fillText('U2', bx(.9), by(.4)); g.fillText('Y1', bx(.55), by(-.57));
+  g.font = '700 32px monospace'; g.fillText('GURRAM  REV.6', bx(-.52), by(-.585)); g.fillText('BENGALURU', bx(.98), by(-.57));
+}, kind === 'colour');
+const pcbMat = M({map:board2d('colour'), metalnessMap:board2d('metal'), metalness:.9, bumpMap:board2d('height'), bumpScale:1.6, roughness:.52, clearcoat:.22, clearcoatRoughness:.35, envMapIntensity:.55});
+const edgeMat = M({color:'#0d3d31', roughness:.4});
+add(board, box(2.74,1.24,.07), [edgeMat,edgeMat,edgeMat,edgeMat, pcbMat, M({color:'#08332a', roughness:.4, clearcoat:.6})], -.02);
+// many small identical pieces are drawn in one go each, so the extra detail costs very little
+const many = (geo, mat, places) => { const m = new THREE.InstancedMesh(geo, mat, places.length), o = new THREE.Object3D();
+  places.forEach(([x,y,z,rot=0],i) => { o.position.set(x,y,z); o.rotation.z = rot; o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); chips.add(m); return m; };
+const pins = [], feet = [], TURN = Math.PI/2;
+const chip = (w,h,x,lines,n,allSides) => {
+  add(chips, box(w,h,.13,.025), black, x,0,.108);
+  print(chips, w*.94,h*.94, (g,W,H) => { g.strokeStyle='#ffffff14'; g.lineWidth=4; g.strokeRect(14,14,W-28,H-28); g.fillStyle='#c3c9d4'; g.textAlign='center';
+    g.font='700 82px monospace'; g.fillText(lines[0],W/2,H*.36); g.font='500 42px monospace'; g.fillText(lines[1],W/2,H*.55); g.fillStyle='#8d94a3'; g.font='500 32px monospace'; g.fillText(lines[2],W/2,H*.7);
+    g.beginPath(); g.arc(52,H-52,18,0,7); g.fill(); }, x,0,.1745);
+  for (let i=0;i<n;i++) [-1,1].forEach(s => { const px = x - w/2 + .07 + i*(w-.14)/(n-1); pins.push([px, s*(h/2+.028), .078, TURN]); feet.push([px, s*(h/2+.08), .025, TURN]);
+    if (allSides) { const py = -h/2 + .07 + i*(h-.14)/(n-1); pins.push([x + s*(w/2+.028), py, .078]); feet.push([x + s*(w/2+.08), py, .025]); } }); };
+chip(.94,.76,-.52,['TN64G','NAND FLASH','2619  IND'],16,false); chip(.58,.58,.55,['PS2251','CTRL','A1  2622'],11,true);
+many(box(.07,.022,.018), steel, pins); many(box(.052,.022,.012), steel, feet);
+const tan = M({color:'#b08a58', roughness:.45, clearcoat:.5}), res = M({color:'#121318', roughness:.35, clearcoat:.6}), solder = M({color:'#dfe3ea', metalness:1, roughness:.22});
+const ends = [], fillets = [], bodiesC = [], bodiesR = [];
+PASSIVE.forEach(([x,y],i) => { (i%3 ? bodiesC : bodiesR).push([x,y,.056]); [-1,1].forEach(s => { ends.push([x+s*.046,y,.056]); fillets.push([x+s*.062,y,.026]); }); });
+many(box(.062,.074,.056,.008), tan, bodiesC); many(box(.062,.074,.044,.006), res, bodiesR);
+many(box(.032,.078,.06,.008), steel, ends); many(box(.03,.082,.018,.006), solder, fillets);
+// tantalum capacitors, the crystal can, a coil and a regulator
+[[-1.17,-.17],[.92,-.14]].forEach(([x,y]) => { add(chips, box(.16,.11,.09,.018), M({color:'#d99a2b', roughness:.4, clearcoat:.6}), x,y,.072); add(chips, box(.03,.112,.092), M({color:'#7a4a10', roughness:.5}), x-.05,y,.073); });
+add(chips, box(.34,.16,.085,.06), metal('#d7dbe4', .25), .55,-.46,.07);
+print(chips, .28,.1, (g,W,H) => { g.fillStyle='#3a3f4c'; g.textAlign='center'; g.textBaseline='middle'; g.font='700 120px monospace'; g.fillText('12.000',W/2,H/2); }, .55,-.46,.114);
+add(chips, box(.2,.2,.1,.03), M({color:'#33353d', roughness:.7}), 1.1,-.2,.082);
+add(chips, new THREE.TorusGeometry(.055,.014,10,28), M({color:'#c77a3a', metalness:1, roughness:.3}), 1.1,-.2,.135);
+add(chips, box(.15,.11,.06,.01), black, -1.15,.16,.062);
+[-.045,0,.045].forEach(d => add(chips, box(.02,.05,.014), steel, -1.15+d,.085,.035));
 const led = M({color:'#ffd0bd', emissive:'#ff9a78', emissiveIntensity:4}); add(chips, box(.11,.11,.06,.02), led, 1.15,.14,.07);
 const halo = tex(128,128,g => { const r = g.createRadialGradient(64,64,0,64,64,64); r.addColorStop(0,'#fff'); r.addColorStop(.25,'#ffffff66'); r.addColorStop(1,'#ffffff00'); g.fillStyle=r; g.fillRect(0,0,128,128); });
 const glowSprite = (parent,color,s,x,y,z) => { const o = new THREE.Sprite(new THREE.SpriteMaterial({map:halo, color, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true})); o.scale.setScalar(s); o.position.set(x,y,z); parent.add(o); return o; };
@@ -970,7 +1014,7 @@ for (let i=0;i<5;i++) add(cap, box(.035,1.02,.012), black, 2.36+i*.14,0,.323);
 add(cap, box(.06,1.36,.66,.02), orange, 1.83);
 
 // keychain: braided cord and tag, simulated
-const N = 9, SEG = .2, rope = Array.from({length:N},() => ({p:new THREE.Vector3(), o:new THREE.Vector3()}));
+const N = 9, SEG = .1, rope = Array.from({length:N},() => ({p:new THREE.Vector3(), o:new THREE.Vector3()}));
 const braid = tex(128,128,g => { g.fillStyle='#d8d8d8'; g.fillRect(0,0,128,128); g.strokeStyle='#ffffff'; g.lineWidth=10; for (let i=-128;i<256;i+=32){ g.beginPath(); g.moveTo(i,0); g.lineTo(i+128,128); g.stroke(); } });
 braid.wrapS = braid.wrapT = THREE.RepeatWrapping; braid.repeat.set(14,2);
 const cord = add(scene, new THREE.BufferGeometry(), M({map:braid, color:'#ffb49a', roughness:.7, sheen:1}));
@@ -1145,8 +1189,11 @@ draw = (t, dt) => {
   lean += (Math.max(-.35,Math.min(.35,vel*.006)) - lean) * damp(5,dt);
   const steady = onStage || r('game').top < H*.9;
   drive.rotation.set(rx+sx+(steady?0:lean) + flip*6.2832*trickDir, ry+sy + roll*.7, rz - (steady?0:lean*.6) + hop*.24*trickDir + roll);
-  anchors = anchors || (() => { const v = new THREE.Vector3(), spots = [[top,[-.7,.3,.1]],[chips,[.1,.2,.15]],[bottom,[.6,-.3,-.1]]];
-    return () => spots.map(([o,q]) => { o.updateWorldMatrix(true,false); v.set(...q).applyMatrix4(o.matrixWorld).project(cam); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }); })();
+  anchors = anchors || (() => { const v = new THREE.Vector3(), spots = [
+    [[top,[-.7,.3,.1]], [body,[2.55,.15,.1]], [body,[-1.82,-.17,.03]]],          // shield, the port traffic comes through, the tail
+    [[chips,[-1.15,.16,.08]], [chips,[.55,0,.18]], [chips,[-.52,0,.18]]],        // small parts, controller, flash memory
+    [[board,[.1,-.52,.03]], [cap,[2.5,.3,.33]], [bottom,[.6,-.3,-.1]]]];         // circuit board, cap, lower shell
+    return k => spots[k].map(([o,q]) => { o.updateWorldMatrix(true,false); v.set(...q).applyMatrix4(o.matrixWorld).project(cam); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }); })();
   // the parts come apart one after another (cover, back, chips), each with a small soft settle
   const nowS = performance.now()/1000; opened.push([nowS, open]); while (opened.length > 2 && opened[1][0] < nowS - .6) opened.shift();
   const was_ = at => { let v = opened[0][1]; for (const [time, o] of opened) { if (time > at) break; v = o; } return v; };
@@ -1247,7 +1294,7 @@ const wallScene = new THREE.Scene(), wallCam = new THREE.PerspectiveCamera(40,1,
 const stageBox = document.querySelector('.stage'), SW = 1280, SH = 800;
 const canvasOf = (w,h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
 const texOf = c => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; };
-const fontD = "'Bricolage Grotesque',system-ui,sans-serif", fontM = "'IBM Plex Mono',ui-monospace,monospace";
+const fontD = "'Gloock',Georgia,serif", fontM = "'IBM Plex Mono',ui-monospace,monospace";
 const svgImage = (markup, done) => { const i = new Image(); i.onload = () => done(i); i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup); };
 
 const items = $('.shot').map((el,i) => {
@@ -1328,7 +1375,7 @@ function paintFace(it){
   
   g.fillStyle = it.ink; g.textBaseline = 'alphabetic'; g.font = `500 ${2.6*u}px ${fontM}`;
   g.textAlign = 'left'; g.fillText(it.top[0].toUpperCase(), 5*u, 7*u); g.textAlign = 'right'; g.fillText(it.top[1].toUpperCase(), SW - 5*u, 7*u);
-  g.textAlign = 'left'; g.font = `700 ${10.6*u}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.4*u}px`;
+  g.textAlign = 'left'; g.font = `400 ${10.6*u}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.4*u}px`;
   it.head.forEach((line,n) => g.fillText(line, 5*u, SH - 12.5*u - (it.head.length-1-n)*10.2*u));
   if ('letterSpacing' in g) g.letterSpacing = '0px';
   g.font = `400 ${2.8*u}px ${fontM}`; g.globalAlpha = .65; g.fillText(it.sub, 5*u, SH - 4.6*u); g.globalAlpha = 1;
@@ -1360,7 +1407,7 @@ let W3 = '', stations3 = [], fontsIn = false, hover = null;
 const sheenTex = (() => { const c = canvasOf(256,4), g = c.getContext('2d'), gr = g.createLinearGradient(0,0,256,0);
   gr.addColorStop(.3,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,255,255,.55)'); gr.addColorStop(.7,'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0,0,256,4); return texOf(c); })();
 const yawQ = new THREE.Quaternion(), pitchQ = new THREE.Quaternion(), UP = new THREE.Vector3(0,1,0);
-(document.fonts ? Promise.all(['500 100px Bricolage Grotesque','700 100px Bricolage Grotesque','500 40px IBM Plex Mono'].map(f => document.fonts.load(f))).catch(() => {}).then(() => document.fonts.ready) : Promise.resolve()).then(() => { fontsIn = true; W3 = ''; items.forEach(paintFace); (window.requestIdleCallback || setTimeout)(() => { try { warm(); } catch (e) { console.warn(e); W3 = ''; } }); });
+(document.fonts ? Promise.all(['400 100px Gloock','italic 400 100px Instrument Serif','500 40px IBM Plex Mono'].map(f => document.fonts.load(f))).catch(() => {}).then(() => document.fonts.ready) : Promise.resolve()).then(() => { fontsIn = true; W3 = ''; items.forEach(paintFace); (window.requestIdleCallback || setTimeout)(() => { try { warm(); } catch (e) { console.warn(e); W3 = ''; } }); });
 items.forEach(paintFace);
 
 function warm(){
@@ -1373,7 +1420,7 @@ function buildWall(w,h){
   rig.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.map && o.userData.own && o.material.map.dispose(); o.material.dispose(); } }); rig.clear();
   const m = w <= 760, D = m ? w*1.5 : Math.max(640, w*.9), R = D*(m ? .9 : .7);
   const sw = m ? w*.8 : Math.min(w*.37, h*.68), sh = sw*.625, gap = w*.04, want = m ? Math.min(w*.13, 80) : Math.min(w*.11, h*.19);
-  const g0 = canvasOf(4,4).getContext('2d'); g0.font = `500 ${want}px ${fontD}`; if ('letterSpacing' in g0) g0.letterSpacing = `${-.04*want}px`;
+  const g0 = canvasOf(4,4).getContext('2d'); g0.font = `400 ${want}px ${fontD}`; if ('letterSpacing' in g0) g0.letterSpacing = `${-.015*want}px`;
   let reach = 0;      // furthest point along the wall that still lands inside the window
   for (let a = 0; a < 1.4; a += .005) { const r = R*1.05, x = r*Math.sin(a)*D/(D - (R - r*Math.cos(a))); if (x > w*.455) break; reach = a*R; }
   const widths = items.map(it => g0.measureText(it.name).width), fit = Math.min(1, (m ? w - 36 : Math.min(w*.9, reach*2) - sw - gap)/Math.max(...widths)), fs = want*fit;
@@ -1381,8 +1428,8 @@ function buildWall(w,h){
   let pos = 0, prevG = 0;
   stations3 = items.map((it,i) => {
     const tw = widths[i]*fit + fs*.12, th = fs*1.35, c = canvasOf(Math.ceil(tw*S), Math.ceil(th*S)), g = c.getContext('2d');
-    g.font = `500 ${fs*S}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.04*fs*S}px`;
-    g.fillStyle = '#ecebe7'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(it.name, c.width/2, c.height/2);
+    g.font = `400 ${fs*S}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.015*fs*S}px`;
+    g.fillStyle = document.documentElement.classList.contains('light') ? '#17132a' : '#ecebe7'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(it.name, c.width/2, c.height/2);
     const tt = texOf(c), G = m ? sw : sw + tw + gap, side = 1;
     pos = !i ? 0 : pos + (m ? w*.94 : (prevG + G)/2 + w*.04); prevG = G;
     const su = pos + (m ? 0 : side*(G - sw)/2), tu = pos + (m ? 0 : -side*(G - tw)/2), ty = m ? sh/2 + fs*.75 : -sh*.02;
@@ -1418,6 +1465,7 @@ const bendy = (mesh, inward, split) => { mesh.material.onBeforeCompile = sh => {
   mesh.material.customProgramCacheKey = () => split ? 'bendy-split' : 'bendy'; };
 let flex = 0, flexV = 0, streaks = null, moodI = -1;
 let moodN = 0;
+addEventListener('themechange', () => { W3 = ''; });
 const moods = [0,1].map(() => { const d = document.createElement('div'); d.className = 'mood'; d.setAttribute('aria-hidden','true'); stageBox.prepend(d); return d; });
 let wall3R = 1, wall3D = 1, wallRect = null, pull = 0, mx = 0, my = 0, tmx = 0, tmy = 0, wallT = 0, trickAt = -1, trickT0 = -1e9, trickDir = 1, roll = 0, armed = true, liveAt = 0;
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tmx = e.clientX/W - .5; tmy = e.clientY/H - .5; } });
@@ -1438,8 +1486,9 @@ function drawWall(now){
   { const goalF = calm ? 0 : Math.max(-1, Math.min(1, ride.v*.55));
     for (let left = dt; left > 0; left -= 1/240) { const k = Math.min(left,1/240); flexV += ((goalF - flex)*120 - flexV*21)*k; flex += flexV*k; }
     const sh = stations3[0].sh; flexU.amp.value = -Math.abs(flex)*sh*.11; flexU.skew.value = flex*sh*.09; flexU.shift.value = flex*(W <= 760 ? .0028 : .0048);
-    const k = Math.max(0, Math.min(items.length-1, Math.round(wt)));
-    if (k !== moodI) { moodI = k; moodN ^= 1; moods[moodN].style.setProperty('--mood', items[k].acc); moods[moodN].classList.add('on'); moods[moodN ^ 1].classList.remove('on'); streaks.material.color.set(items[k].acc).lerp(new THREE.Color('#ffffff'), .45); }
+    const k = Math.max(0, Math.min(items.length-1, Math.round(wt))), lit = document.documentElement.classList.contains('light');
+    if (k !== moodI) { moodI = k; moodN ^= 1; moods[moodN].style.setProperty('--mood', items[k].acc); moods[moodN].classList.add('on'); moods[moodN ^ 1].classList.remove('on'); streaks.material.color.set(items[k].acc).lerp(new THREE.Color(lit ? '#17132a' : '#ffffff'), lit ? .12 : .45);
+      streaks.material.blending = lit ? THREE.NormalBlending : THREE.AdditiveBlending; streaks.material.needsUpdate = true; }
     streaks.material.opacity = .09 + Math.min(1, Math.abs(ride.v)/1.4)*.55; }
   stations3.forEach((st,i) => {
     const ad = Math.abs(i - wt), side = ease((.96 - ad)/.42);   // neighbours are gone once you settle, so no sliver sits at the edge
@@ -1921,5 +1970,70 @@ body.inroom nav{background:linear-gradient(color-mix(in srgb,var(--blue) 18%,#f4
   addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on')) show(false); });
 })();
 </script>
+
+<style>
+#theme{width:28px;height:28px;border-radius:50%;border:1px solid currentColor;background:none;color:inherit;cursor:pointer;display:grid;place-items:center;align-self:center;padding:0;flex:none;transition:transform .35s var(--e)}
+#theme:hover{transform:rotate(25deg)}
+@media (max-width:760px){nav.gut{padding-left:12px;padding-right:10px}nav div{gap:8px!important;font-size:11px}#quick{padding:2px 7px!important;font-size:10px!important}#theme{width:24px;height:24px}}
+@media (max-width:370px){#navcv{display:none}}
+#theme::before{content:"\2600\FE0E";font:15px/1 var(--m)}
+html.light #theme::before{content:"\263E\FE0E"}
+html.light{--bg:#f3f0f8;--fg:#17132a;--mute:#554d69;--hot:color-mix(in srgb,var(--blue) 66%,#17132a);color-scheme:light}
+html.light :is(.win,#field,#case,#open,#finish,#game.full .arena){--fg:#f4eff8;--mute:#a79fba;--hot:var(--orange);color:#f4eff8}
+html.light #top{background:radial-gradient(70% 55% at 55% 45%,color-mix(in srgb,var(--blue) 34%,#f3f0f8) 0,transparent 70%)!important}
+html.light #top h1 span+span i{background-image:linear-gradient(105deg,#17132a 10%,color-mix(in srgb,var(--blue) 70%,#17132a) 45%,var(--hot) 75%,#17132a)}
+html.light :is(.meta,.facts,.chips button){border-color:#17132a30}
+html.light #xray{color:#0d6b52;opacity:.22;clip-path:inset(96px 0 var(--xb,220px) 0)}
+html.light .aura{opacity:.22}
+html.light canvas#fx{filter:brightness(.42) saturate(1.6)}
+html.light .win{box-shadow:0 40px 90px #3a2f6b33}
+html.light :is(.step p,.used button){background:#ffffffd9}
+html.light .used button{border-color:#17132a33}
+html.light .rail button i{background:#17132a1f}
+html.light .step h3,html.light .used button b,html.light .cap b{color:var(--hot)}
+html.light .facts b{color:color-mix(in srgb,var(--blue) 70%,#17132a)}
+html.light #calls svg{stroke:#17132a80}
+html.light #calls path.pulse{stroke:var(--hot)}
+html.light #calls span{background:#ffffffe6;border-color:#17132a26}
+html.light #hud button,html.light #game>button{border-color:#17132a44}
+html.light #work{background:#eeebf4;color:#17132a}
+html.light .stage{background:radial-gradient(70% 45% at 50% 38%,#fff 0,#fff0 72%),linear-gradient(#eeebf4 0,#f5f3f9 52%,color-mix(in srgb,var(--blue) 34%,#f1eef6) 76%,color-mix(in srgb,var(--blue) 20%,#eeebf4) 90%,#eeebf4 100%)}
+html.light .shot{-webkit-box-reflect:below 4px linear-gradient(transparent 62%,rgba(0,0,0,.16))}
+html.light .stage::after{background:radial-gradient(closest-side,color-mix(in srgb,color-mix(in srgb,var(--blue) 60%,#17132a) 55%,transparent),transparent)}
+html.light .big{color:#17132a}
+html.light .shot::after{background:rgba(238,235,244,var(--dim,0))}
+html.light #work::before{background:linear-gradient(transparent,#eeebf4)}
+html.light #work::after{background:linear-gradient(#eeebf4,transparent)}
+html.light .ticks i{background:#17132a2b}
+html.light .ticks i.on{background:var(--hot)}
+html.light .ticks button:hover i:not(.on){background:#17132a88}
+html.light #skipw{background:#ffffffcc;border-color:#17132a33}
+html.light #wash{background:radial-gradient(90% 80% at 80% 90%,var(--orange) -20%,color-mix(in srgb,var(--blue) 55%,#f3f0f8) 40%,#f3f0f8 100%)}
+</style>
+<script>
+(() => { const h = document.documentElement, b = document.getElementById('theme');
+  const label = () => { const t = h.classList.contains('light') ? 'Switch to dark theme' : 'Switch to light theme'; b.setAttribute('aria-label', t); b.title = t; };
+  const flip = () => { const on = h.classList.toggle('light'); label(); dispatchEvent(new Event('themechange')); try { localStorage.setItem('site-theme', on ? 'light' : 'dark'); } catch {} };
+  const clear = () => { const t = document.getElementById('top'), m = t && t.querySelector('.meta'); if (m) t.style.setProperty('--xb', Math.round(t.getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8) + 'px'); };
+  addEventListener('resize', clear); addEventListener('load', clear); clear();
+  b.addEventListener('click', () => document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches ? document.startViewTransition(flip) : flip()); label(); })();
+</script>
+
+<style>
+/* type: Gloock with Instrument Serif italic, Instrument Sans for reading, mono for labels, buttons and the terminal */
+:root{--p:'Instrument Sans',system-ui,sans-serif;--mute:#b0a8c5}
+h1,h3,.facts b,#hud b,#boss b,#case li b,nav b{font-weight:400!important;letter-spacing:-.01em!important}
+.big{font-weight:400!important;letter-spacing:-.015em!important}
+#top h1{text-transform:none!important}
+#top h1 span+span{margin-top:-.02em!important}
+p:not(#finish p):not(#say),#brief li,#panel li,#case li span{font-family:var(--p)!important}
+#top>p,#top .meta p,.step p,#game>p,.facts div,#brief li,#panel p,#panel li,#room p,#jm p{font-size:15px}
+#case p{font-size:clamp(19px,2.1vw,27px)}
+</style>
+
+<style>
+#top h1>span:first-child,#top h1>span:first-child *{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;letter-spacing:-.01em!important}
+html.light #xray{display:none}
+</style>
 </body>
 </html>
