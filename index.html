@@ -888,7 +888,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 try {
 const renderer = new THREE.WebGLRenderer({canvas:id('gl'), alpha:true, antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const sharpPR = Math.min(Math.max(devicePixelRatio, 1.5), 2); renderer.setPixelRatio(sharpPR);
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .92;
 const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30,1,.1,100); cam.position.z = 14;
 const pmrem = new THREE.PMREMGenerator(renderer), studio = new RoomEnvironment(renderer);
@@ -1128,7 +1128,7 @@ addEventListener('touchmove', e => { if (!finger) return; const p = e.touches[0]
 ['touchend','touchcancel'].forEach(t => addEventListener(t, () => { if (finger && finger.on) drag = false; finger = null; }));
 
 // pose: x, y (fraction of view), scale, rx, ry, rz, open, capOff. Each value rides a critically damped spring.
-let slow = 0, spread = 0, lean = 0;
+let slow = 0, spread = 0, lean = 0, calmAt = 0, drops = 0;
 const opened = [], lids = [{x:0,v:0},{x:0,v:0},{x:0,v:0}];
 const now = [0,-.9,1,.2,-1.8,.8,0,0], vel8 = now.map(() => 0);
 draw = (t, dt) => {
@@ -1138,17 +1138,11 @@ draw = (t, dt) => {
   px0 += (mx/W-.5-px0)*Math.min(1,dt*3); py0 += (my/H-.5-py0)*Math.min(1,dt*3);
   const idle = calm?0:Math.sin(t/1300);
   let goal = [m?.02:.17, (m?.2:.05)+idle*.012, (m?1.6:1.04)*fit, .25+py0*.45, -.45+px0*.8+idle*.14, .32, 0, 0];
-  if (inside.top > 0) { const spans = document.querySelectorAll('#top h1 > span'), first = spans[0].querySelector('i:last-child').getBoundingClientRect();
-    const a = spans[0].getBoundingClientRect(), b = spans[1].getBoundingClientRect(), u = H/vh, base = goal[2];
-    // right of the first name and above the surname; on narrow screens, above the whole name
-    let L = first.right + 16, R = W - 24, T = 62, B = b.top + scrollY;
-    if (R - L < W*.24) { L = 12; R = W - 12; T = spans[0].parentElement.previousElementSibling.getBoundingClientRect().bottom + scrollY + (W <= 760 ? (H < 700 ? 24 : 44) : 8); B = a.top + scrollY; }
-    const fitS = Math.max(.2, Math.min(W <= 760 ? 1 : base, (R-L)/(u*5.5), (B-T)/(u*3.2)));
-    goal[0] = ((L+R)/2 - .45*fitS*u)/W - .5; goal[1] = .5 - Math.min((T+B)/2, B - (W<=760 ? 2.8 : 2.2)*fitS*u)/H + idle*.008; goal[2] = fitS;
-    // wide screens: if there's room past the whole name, sit lower, level with the middle of it
-    const end = spans[1].querySelector('i:last-child').getBoundingClientRect(), free = W - 40 - end.right;
-    if (W > 760 && free > W*.25) { const big = Math.max(.2, Math.min(base, free/(u*5.8)));
-      goal[0] = (end.right + 16 + free/2 - .35*big*u)/W - .5; goal[1] = .5 - ((a.top + b.bottom)/2 + scrollY - .35*big*u)/H + idle*.008; goal[2] = big; } }
+  if (inside.top > 0) { const h1 = document.querySelector('#top h1').getBoundingClientRect(), meta = document.querySelector('#top .meta').getBoundingClientRect(), u = H/vh;
+    // the name runs across the top; the drive sits centred in the space under it
+    const T = h1.bottom + scrollY, B = meta.top + scrollY;
+    const fitS = Math.max(.2, Math.min(W <= 760 ? 1.25 : goal[2]*1.45, W*.82/(u*5.8), (B-T)/(u*3.05)));
+    goal[0] = -.35*fitS*u/W; goal[1] = .5 - ((T+B)/2 - .42*fitS*u)/H + idle*.008; goal[2] = fitS; }
   const mix = (to,k) => goal = goal.map((v,i) => lerp(v,to[i],k));
   mix([m?0:.14, m?.06:-.02, (m?1.55:1.2)*fit, -.95,-.35,.42,0,1], ease(1-inside.top/H));
   const p = ip;
@@ -1221,7 +1215,9 @@ draw = (t, dt) => {
   if (enter > .45) { cord.visible = tagG.visible = false; aura.material.opacity = 0; seeded = false; }
   // slower machines drop to a lighter resolution
   slow = slow*.95 + (dt > 1/38 ? .05 : 0);
-  if (slow > .8 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(1); size(); }
+  const lowPR = Math.min(sharpPR, Math.max(1.25, devicePixelRatio));
+  if (slow > .8 && renderer.getPixelRatio() > lowPR) { renderer.setPixelRatio(lowPR); size(); calmAt = t; drops++; }
+  else if (drops < 3 && slow < .05 && renderer.getPixelRatio() < sharpPR && t - calmAt > 5000) { renderer.setPixelRatio(sharpPR); size(); slow = 0; }
   holo.uniforms.t.value = t/1000;
   renderer.setScissorTest(false); renderer.clear();
   const walled = drawWall(performance.now());
@@ -1302,7 +1298,7 @@ const items = $('.shot').map((el,i) => {
   const it = { i, k: el.dataset.k, name: document.querySelectorAll('.st .big')[i].textContent, base: canvasOf(SW,SH), face: canvasOf(SW,SH), under: canvasOf(SW,SH), brush: canvasOf(SW,SH), pts: [], mark: null,
     bg: lt ? '#ecebe6' : cover.classList.contains('bl') ? '#13233f' : '#141417', ink: lt ? '#131316' : '#f2f1ed',
     top: [...cover.querySelectorAll('.cv-top span')].map(x => x.textContent), head: cover.querySelector('strong').innerHTML.split('<br>'), sub: cover.querySelector('small').textContent };
-  it.tex = texOf(it.face);
+  it.tex = texOf(it.face); it.tex.minFilter = THREE.LinearMipmapNearestFilter;
   it.acc = acc; it.live = canvasOf(400,400); it.liveTex = texOf(it.live); paintLive(it, 1.4);
   // what the brush uncovers: the real screenshot or diagram
   const under = src => { const g = it.under.getContext('2d'); g.fillStyle = el.parentElement.style.getPropertyValue('--c'); g.fillRect(0,0,SW,SH);
@@ -1373,12 +1369,12 @@ function paintFace(it){
   g.clearRect(0,0,SW,SH); g.save(); g.beginPath(); g.roundRect ? g.roundRect(0,0,SW,SH,12) : g.rect(0,0,SW,SH); g.clip();
   g.fillStyle = it.bg; g.fillRect(0,0,SW,SH);
   
-  g.fillStyle = it.ink; g.textBaseline = 'alphabetic'; g.font = `500 ${2.6*u}px ${fontM}`;
+  g.fillStyle = it.ink; g.textBaseline = 'alphabetic'; g.font = `500 ${3.2*u}px ${fontM}`;
   g.textAlign = 'left'; g.fillText(it.top[0].toUpperCase(), 5*u, 7*u); g.textAlign = 'right'; g.fillText(it.top[1].toUpperCase(), SW - 5*u, 7*u);
   g.textAlign = 'left'; g.font = `400 ${10.6*u}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.4*u}px`;
   it.head.forEach((line,n) => g.fillText(line, 5*u, SH - 12.5*u - (it.head.length-1-n)*10.2*u));
   if ('letterSpacing' in g) g.letterSpacing = '0px';
-  g.font = `400 ${2.8*u}px ${fontM}`; g.globalAlpha = .65; g.fillText(it.sub, 5*u, SH - 4.6*u); g.globalAlpha = 1;
+  g.font = `500 ${3.5*u}px ${fontM}`; g.globalAlpha = .88; g.fillText(it.sub, 5*u, SH - 4.6*u, SW - 10*u); g.globalAlpha = 1;
   const rim = g.createLinearGradient(0,0,0,SH); rim.addColorStop(0,'rgba(255,255,255,.34)'); rim.addColorStop(.5,'rgba(255,255,255,.07)'); rim.addColorStop(1,'rgba(255,255,255,.16)');
   g.strokeStyle = rim; g.lineWidth = 5; g.beginPath(); g.roundRect ? g.roundRect(2.5,2.5,SW-5,SH-5,10) : g.rect(2.5,2.5,SW-5,SH-5); g.stroke(); g.restore();
   showFace(it, 0);
@@ -1430,7 +1426,7 @@ function buildWall(w,h){
     const tw = widths[i]*fit + fs*.12, th = fs*1.35, c = canvasOf(Math.ceil(tw*S), Math.ceil(th*S)), g = c.getContext('2d');
     g.font = `400 ${fs*S}px ${fontD}`; if ('letterSpacing' in g) g.letterSpacing = `${-.015*fs*S}px`;
     g.fillStyle = document.documentElement.classList.contains('light') ? '#17132a' : '#ecebe7'; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(it.name, c.width/2, c.height/2);
-    const tt = texOf(c), G = m ? sw : sw + tw + gap, side = 1;
+    const tt = texOf(c); tt.minFilter = THREE.LinearMipmapNearestFilter; const G = m ? sw : sw + tw + gap, side = 1;
     pos = !i ? 0 : pos + (m ? w*.94 : (prevG + G)/2 + w*.04); prevG = G;
     const su = pos + (m ? 0 : side*(G - sw)/2), tu = pos + (m ? 0 : -side*(G - tw)/2), ty = m ? sh/2 + fs*.75 : -sh*.02;
     const screen = sheet(it.tex, su, 0, sw, sh, R, 0), name = sheet(tt, tu, ty, tw, th, R, R*.05), r1 = sheet(it.tex, su, 0, sw, sh, R, 0, floor, .24), r2 = sheet(tt, tu, ty, tw, th, R, R*.05, floor, m ? 0 : .09);
@@ -2034,6 +2030,27 @@ p:not(#finish p):not(#say),#brief li,#panel li,#case li span{font-family:var(--p
 <style>
 #top h1>span:first-child,#top h1>span:first-child *{font-family:'Instrument Serif',Georgia,serif!important;font-weight:400!important;letter-spacing:-.01em!important}
 html.light #xray{display:none}
+</style>
+
+<style>
+/* both name lines: same face, weight and solid colour */
+#top h1>span,#top h1>span *{font-family:'Instrument Serif',Georgia,serif!important;font-style:normal!important;font-weight:400!important;letter-spacing:-.01em!important;color:var(--fg)!important;-webkit-text-fill-color:var(--fg)!important;-webkit-text-stroke:0!important;background:none!important}
+</style>
+
+<style>
+/* name on one line */
+#top h1{width:auto!important;max-width:none!important;font-size:min(13.4vw,24vh)!important;white-space:nowrap;line-height:1!important}
+#top h1>span{display:inline-block!important;margin:0 .22em 0 0!important;padding:0 0 .08em!important;text-align:left!important;vertical-align:baseline!important}
+@media (min-width:761px){#top h1{position:relative;top:13vh}}
+@media (max-width:760px){#top h1{font-size:18vw!important}}
+</style>
+
+<style>
+/* name across the top, drive underneath */
+#top h1{top:0!important;align-self:stretch;width:100%!important;text-align:center!important;font-size:min(18.6vw,26vh)!important;margin:2vh 0 auto!important}
+#top h1>span:last-child{margin-right:0!important}
+#top .meta{margin-top:auto}
+@media (max-width:760px){#top h1{font-size:18vw!important;margin-top:16px!important}}
 </style>
 </body>
 </html>
