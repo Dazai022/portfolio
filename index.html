@@ -153,8 +153,6 @@ body.in #top h1 i{transform:none}
 .step.on h3 span{transform:none;opacity:1;transition:transform .8s cubic-bezier(.16,1,.3,1),opacity .4s;transition-delay:calc(.22s + var(--n)*.035s)}
 .word{position:absolute;left:0;top:50%;translate:0 -50%;font:800 clamp(90px,19vw,330px)/1 var(--d);letter-spacing:-.04em;text-transform:uppercase;white-space:nowrap;color:transparent;-webkit-text-stroke:1.5px #ffffff30;opacity:0;transition:opacity .5s;will-change:transform}
 .word.on{opacity:1}
-.rail{position:absolute;right:clamp(16px,3vw,44px);bottom:60px;width:2px;height:120px;background:#ffffff22}
-.rail i{position:absolute;inset:0;background:var(--orange);transform-origin:top;transform:scaleY(0)}
 #calls{position:fixed;inset:0;z-index:6;pointer-events:none;opacity:0;transition:opacity .35s}
 #calls.on{opacity:1}
 #calls svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#f4eff899;stroke-width:1}
@@ -162,18 +160,39 @@ body.in #top h1 i{transform:none}
 #calls.on path{stroke-dashoffset:0;transition:stroke-dashoffset .7s .15s cubic-bezier(.16,1,.3,1)}
 #calls span{position:absolute;left:0;top:0;font:500 12px var(--m);letter-spacing:.04em;white-space:nowrap;background:#0f0d14d9;border:1px solid #ffffff2e;border-radius:99px;padding:5px 14px;opacity:0;transition:opacity .2s}
 #calls.on span{opacity:1;transition:opacity .4s .5s}
-@media (max-width:760px){#calls{display:none}.rail{display:none}}
+@media (max-width:760px){#calls{display:none}}
+/* the drive section: text under the heading, proof buttons, three clickable steps, light along the lines */
+@media (min-width:761px){.step{top:calc(96px + clamp(38px,5.4vw,86px)*1.2 + clamp(14px,4vh,44px));bottom:auto}}
+.used{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}
+.used span{font:500 11px var(--m);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-right:2px}
+.used button{font:500 12px var(--m);color:var(--fg);background:#0e0b16cc;border:1px solid #ffffff33;border-radius:99px;padding:7px 13px;cursor:pointer;transition:border-color .3s,background .3s,transform .5s cubic-bezier(.16,1,.3,1);pointer-events:none}
+.step.on .used button{pointer-events:auto}
+.used button:hover{border-color:var(--orange);background:#ffffff17;transform:translateY(-2px)}
+.used button b{color:var(--orange)}
+.rail{position:absolute;left:clamp(18px,4.5vw,72px);bottom:26px;display:flex;gap:18px;z-index:6}
+.rail button{white-space:nowrap;background:none;border:0;padding:8px 0;cursor:pointer;text-align:left;font:500 12px var(--m);color:var(--mute);width:104px;transition:color .3s}
+.rail button i{display:block;height:2px;background:#ffffff24;margin-bottom:10px;overflow:hidden}
+.rail button i b{display:block;height:100%;background:var(--orange);transform:scaleX(0);transform-origin:left}
+.rail button:hover,.rail button.on{color:var(--fg)}
+#calls path.pulse{stroke:var(--orange);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:.09 2;stroke-dashoffset:.09;opacity:0;filter:drop-shadow(0 0 4px var(--orange));transition:none}
+#calls.on path.pulse{animation:pulse 2.6s cubic-bezier(.45,0,.25,1) 1s infinite;transition:none}
+#calls path.pulse:nth-of-type(5){animation-delay:1.35s}#calls path.pulse:nth-of-type(6){animation-delay:1.7s}
+@keyframes pulse{0%{stroke-dashoffset:-1;opacity:0}8%{opacity:1}55%{opacity:1}65%,100%{stroke-dashoffset:.09;opacity:0}}
+#calls circle{fill:var(--orange);stroke:none}
+#calls span{transition:opacity .4s .5s,border-color .4s}
+@media (max-width:760px){.step{bottom:104px}.step h3{font-size:32px}.used{margin-top:10px}.rail{left:18px;bottom:18px;gap:8px}.rail button{width:76px;font-size:10px}}
+@media (prefers-reduced-motion:reduce){#calls path.pulse{display:none}}
 .step h3{font-size:38px;margin-bottom:10px;color:var(--orange)}
 .step p{background:#0e0b16cc;border-left:2px solid var(--orange);padding:10px 14px}
 </style>
 <section id="inside"><div class="pin">
   <h2 class="gut">What's on my drive</h2>
-  <div class="rail" aria-hidden="true"><i></i></div>
-  <div class="step"><h3>Defend</h3><p>Intrusion detection with Snort and custom anomaly rules, plus dashboards that show what is happening.</p></div>
-  <div class="step"><h3>Secure AI</h3><p>Catching sensitive data in model outputs and putting policy checks between AI agents and their tools.</p></div>
-  <div class="step"><h3>Build</h3><p>Python, FastAPI, TypeScript, Next.js, PostgreSQL and Docker.</p></div>
+  <div class="rail"><button type="button"><i><b></b></i><span>01 Defend</span></button><button type="button"><i><b></b></i><span>02 Secure AI</span></button><button type="button"><i><b></b></i><span>03 Build</span></button></div>
+  <div class="step"><h3>Defend</h3><p>Intrusion detection with Snort and custom anomaly rules, plus dashboards that show what is happening.</p><div class="used"><span>Used in</span><button type="button" data-open="netshield">NetShield <b aria-hidden="true">→</b></button></div></div>
+  <div class="step"><h3>Secure AI</h3><p>Catching sensitive data in model outputs and putting policy checks between AI agents and their tools.</p><div class="used"><span>Used in</span><button type="button" data-open="leak">Leakage Detector <b aria-hidden="true">→</b></button><button type="button" data-open="aegis">Aegis Gateway <b aria-hidden="true">→</b></button></div></div>
+  <div class="step"><h3>Build</h3><p>Python, FastAPI, TypeScript, Next.js, PostgreSQL and Docker.</p><div class="used"><span>Used in</span><button type="button" data-open="leak">Leakage Detector <b aria-hidden="true">→</b></button><button type="button" data-open="aegis">Aegis Gateway <b aria-hidden="true">→</b></button><button type="button" data-open="sentra">SentraForge <b aria-hidden="true">→</b></button></div></div>
 </div></section>
-<div id="calls" aria-hidden="true"><svg><path/><path/><path/></svg><span></span><span></span><span></span></div>
+<div id="calls" aria-hidden="true"><svg><path/><path/><path/><path class="pulse"/><path class="pulse"/><path class="pulse"/><circle r="3"/><circle r="3"/><circle r="3"/></svg><span></span><span></span><span></span></div>
 
 <style>
 #work{background:var(--paper);color:var(--ink);position:relative;z-index:5}
@@ -375,13 +394,13 @@ body.in #top h1 i{transform:none}
 <section id="contact"><div class="pin gut">
   <canvas id="tunnel" aria-hidden="true"></canvas>
   <div id="room"><div class="inner">
-  <h2>Plug me into <br>your team.</h2>
-  <p>Hiring an intern for security or software? Write to Rishitgv06@gmail.com.</p>
+  <h2>Open to <br>internships.</h2>
+  <p>Cybersecurity and software engineering, based in Bengaluru. Rishitgv06@gmail.com</p>
   <div class="links"><a class="btn" id="mail" href="mailto:Rishitgv06@gmail.com">Email me</a><button class="btn" id="dl" type="button">Download resume</button><a class="btn" href="https://www.linkedin.com/in/rishit-gurram-5018ab26b/" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/Dazai022" target="_blank" rel="noopener">GitHub</a></div>
   <p id="dlmsg" role="status"></p>
   <div id="ok" role="status">✓ Device connected: rishit_gurram</div>
   </div>
-  <footer id="foot"><span>Rishit Gurram · Bengaluru · 2026</span><button type="button" id="totop">Back to top ↑</button></footer>
+  <footer id="foot"><span>Rishit Gurram · Bengaluru · 2027</span><button type="button" id="totop">Back to top ↑</button></footer>
 </div>
 </div></section>
 
@@ -479,26 +498,34 @@ let trackMax = 0;
 const damp = (rate, dt) => 1 - Math.exp(-rate*dt);
 const words = $('#say i'), steps = $('.step');
 steps.forEach(st => { const h = st.querySelector('h3'), t = h.textContent; h.setAttribute('aria-label', t); h.innerHTML = [...t].map((c,n) => `<span aria-hidden="true" style="--n:${n}">${c}</span>`).join(''); });
-const huge = $('#inside .word'), rail = document.querySelector('.rail i'), calls = id('calls');
+const huge = $('#inside .word'), rail = $('.rail button'), calls = id('calls');
 const PARTS = [['Snort','Wireshark','Nmap'],['Prompt injection','LangChain','RAG'],['Python','Next.js','Docker']];
 let ip = 0, step = -1, shown = -1, swapT = 0, anchors = null;
+const tagAt = [];   // where each label currently sits, so it glides instead of jumping with the part
+rail.forEach((b,i) => b.addEventListener('click', () => { const y = id('inside').getBoundingClientRect().top + scrollY + (id('inside').offsetHeight - innerHeight)*[.34,.6,.88][i]; lenis ? lenis.scrollTo(y, {duration:1.2}) : scrollTo({top:y}); }));
+$('#inside .used button').forEach(b => b.addEventListener('click', () => openCase(b.dataset.open)));
 function insideFx(dt, p){
   ip = calm ? p : lerp(ip, p, damp(7,dt));
   const now_ = p <= .2 ? -1 : p < .46 ? 0 : p < .72 ? 1 : 2;
   steps.forEach((s,i) => { s.classList.toggle('on', i === now_); s.classList.toggle('past', now_ > i); });
   huge.forEach((w,i) => { const on = i === now_; w.classList.toggle('on', on); if (on || w.style.transform) w.style.transform = `translate3d(${innerWidth*.06 - (ip - (.33+i*.26))*innerWidth*1.1}px,0,0)`; });
-  rail.style.transform = `scaleY(${ip})`;
+  rail.forEach((b,i) => { const from = [.2,.46,.72][i], to = [.46,.72,1][i]; b.classList.toggle('on', i === now_); b.querySelector('b').style.transform = `scaleX(${clamp((ip - from)/(to - from))})`; });
   const r = rect('inside'), live = now_ >= 0 && r.top <= 2 && r.bottom >= innerHeight - 2 && !!anchors;
-  if (now_ !== step) { step = now_; calls.classList.remove('on'); clearTimeout(swapT); if (step >= 0) { swapT = setTimeout(() => { calls.querySelectorAll('span').forEach((e,i) => e.textContent = PARTS[step][i]); shown = step; }, 250); } }
+  if (now_ !== step) { step = now_; calls.classList.remove('on'); clearTimeout(swapT); if (step >= 0) { swapT = setTimeout(() => { calls.querySelectorAll('span').forEach((e,i) => e.textContent = PARTS[step][i]); tagAt.length = 0; shown = step; }, 250); } }
   calls.classList.toggle('on', live && shown === step);
   if (!anchors || r.bottom < 0 || r.top > innerHeight) return;
   const W_ = innerWidth, H_ = innerHeight, at = anchors(), paths = calls.querySelectorAll('path'), tags = calls.querySelectorAll('span');
+  const title = document.querySelector('#inside h2').getBoundingClientRect(), dots = calls.querySelectorAll('circle');
   [[-130,-120],[60,-150],[90,120]].forEach(([dx,dy],i) => {
     const [x,y] = at[i], tw = tags[i].offsetWidth || 80;
-    const lx = Math.max(16, Math.min(W_ - tw - 60, x + dx)), ly = Math.max(90, Math.min(H_ - 60, y + dy));
-    const ex = dx < 0 ? lx + tw : lx;
+    let lx = Math.max(16, Math.min(W_ - tw - 60, x + dx)), ly = Math.max(90, Math.min(H_ - 60, y + dy));
+    if (lx < title.left + title.width*.9 + 16) ly = Math.max(ly, title.bottom + 26);   // labels stay clear of the heading
+    const t = tagAt[i] = tagAt[i] || [lx, ly];
+    t[0] = lerp(t[0], lx, calm ? 1 : .14); t[1] = lerp(t[1], ly, calm ? 1 : .14); [lx, ly] = t;
+    const ex = dx < 0 ? lx + tw : lx, d = `M${x} ${y}L${ex + (dx < 0 ? 18 : -18)} ${ly}H${ex}`;
     tags[i].style.transform = `translate(${lx}px,${ly - 13}px)`;
-    paths[i].setAttribute('d', `M${x} ${y}L${ex + (dx < 0 ? 18 : -18)} ${ly}H${ex}`); paths[i].setAttribute('pathLength','1');
+    [paths[i], paths[i+3]].forEach(q => { q.setAttribute('d', d); q.setAttribute('pathLength','1'); });
+    dots[i].setAttribute('cx', x); dots[i].setAttribute('cy', y);
   });
 }
 function sizeWork(){ id('work').style.height = (7*.8 + 1)*innerHeight + 'px'; measure(); }
@@ -890,8 +917,14 @@ const G = () => { const g = new THREE.Group(); body.add(g); return g; };
 const top = G(), bottom = G(), board = G(), chips = G(), cap = G();
 
 // glass shell halves with a printed label
-add(top, box(2.72,1.4,.25,.11), glass, -.02,0,.2);
-add(bottom, box(2.72,1.4,.25,.11), glass, -.02,0,-.2);
+const shells = [add(top, box(2.72,1.4,.25,.11), glass, -.02,0,.2), add(bottom, box(2.72,1.4,.25,.11), glass, -.02,0,-.2)];
+// the metal finish: brushed covers, each framed by a thin polished edge
+const brushedShell = M({metalness:1, roughness:.44, roughnessMap:brushed, bumpMap:brushed, bumpScale:.7, anisotropy:.75, clearcoat:.25, clearcoatRoughness:.2, envMapIntensity:1.15});
+const polished = M({metalness:1, roughness:.08, envMapIntensity:1.7});
+const rounded = (P,w,h,r) => { const x = -w/2, y = -h/2; P.moveTo(x+r,y); P.lineTo(x+w-r,y); P.quadraticCurveTo(x+w,y,x+w,y+r); P.lineTo(x+w,y+h-r); P.quadraticCurveTo(x+w,y+h,x+w-r,y+h); P.lineTo(x+r,y+h); P.quadraticCurveTo(x,y+h,x,y+h-r); P.lineTo(x,y+r); P.quadraticCurveTo(x,y,x+r,y); return P; };
+const rim = rounded(new THREE.Shape(), 2.56, 1.24, .09); rim.holes.push(rounded(new THREE.Path(), 2.46, 1.14, .06));
+const rimGeo = new THREE.ExtrudeGeometry(rim, {depth:.008, bevelEnabled:true, bevelThickness:.007, bevelSize:.007, bevelSegments:2});
+const rims = [add(top, rimGeo, polished, -.02,0,.322), add(bottom, rimGeo, polished, -.02,0,-.33)];
 // aluminium end pieces, accent ring, screws
 add(body, box(.34,1.52,.76,.09), anod, 1.5);
 add(body, box(.05,1.5,.74,.02), orange, 1.7);
@@ -951,12 +984,14 @@ add(coinCharm, new THREE.TorusGeometry(.36,.035,12,48), steel, 0,-.52,.04);
 add(coinCharm, new THREE.OctahedronGeometry(.13), orange, 0,-.52,.08);
 // customise panel
 const root = document.documentElement.style;
-let look = { c:['#a99af0','#ffc2ab','#9d8cf2','#8d7bea','#ffb49a'], n:'Lilac', body:0, charm:0 };
+let look = { c:['#a99af0','#ffc2ab','#9d8cf2','#8d7bea','#ffb49a'], n:'Lilac', body:2, charm:0 };
 let forceOpen = false;
 const paint = () => {
   const [main,acc,tint,ui,ui2] = look.c, metalBody = look.body === 2;
   anod.color.set(main); orange.color.set(acc); cord.material.color.set(acc); glass.attenuationColor.set(tint);
   glass.transparent = !metalBody; glass.depthWrite = metalBody; glass.opacity = metalBody ? 1 : look.body === 1 ? .78 : .3; glass.metalness = metalBody ? 1 : 0; glass.color.set(metalBody ? main : tint);
+  brushedShell.color.set(main).lerp(new THREE.Color('#1b1826'), .14); polished.color.set(main).lerp(new THREE.Color('#ffffff'), .55);
+  shells.forEach(m => m.material = metalBody ? brushedShell : glass); rims.forEach(m => m.visible = metalBody);
   glass.roughness = [.1,.48,.26][look.body]; glass.clearcoatRoughness = look.body === 1 ? .5 : .05; glass.needsUpdate = true;
   tagCharm.visible = look.charm === 0; coinCharm.visible = look.charm === 1;
   root.setProperty('--blue', ui); root.setProperty('--orange', ui2);
@@ -1010,7 +1045,8 @@ function sim(s, dt){
 
 // the laptop edge for the ending
 const port = new THREE.Group(); scene.add(port);
-try { const saved = JSON.parse(localStorage.getItem('drive-look')); if (saved && saved.c) look = saved; } catch {}
+try { const saved = JSON.parse(localStorage.getItem('drive-look')); if (saved && saved.c) look = saved;
+  if (!localStorage.getItem('drive-brushed')) { look.body = 2; localStorage.setItem('drive-brushed','1'); } } catch { look.body = 2; }
 paint();
 const lap = M({color:'#aeb4c6', metalness:1, roughness:.34, roughnessMap:brushed, bumpMap:brushed, bumpScale:.15, clearcoat:.5});
 const well = M({color:'#14151d', roughness:.6, metalness:.4});
@@ -1049,6 +1085,7 @@ addEventListener('touchmove', e => { if (!finger) return; const p = e.touches[0]
 
 // pose: x, y (fraction of view), scale, rx, ry, rz, open, capOff. Each value rides a critically damped spring.
 let slow = 0, spread = 0, lean = 0;
+const opened = [], lids = [{x:0,v:0},{x:0,v:0},{x:0,v:0}];
 const now = [0,-.9,1,.2,-1.8,.8,0,0], vel8 = now.map(() => 0);
 draw = (t, dt) => {
   const m = W<=760, fit = Math.min(1,vw/11);
@@ -1110,7 +1147,13 @@ draw = (t, dt) => {
   drive.rotation.set(rx+sx+(steady?0:lean) + flip*6.2832*trickDir, ry+sy + roll*.7, rz - (steady?0:lean*.6) + hop*.24*trickDir + roll);
   anchors = anchors || (() => { const v = new THREE.Vector3(), spots = [[top,[-.7,.3,.1]],[chips,[.1,.2,.15]],[bottom,[.6,-.3,-.1]]];
     return () => spots.map(([o,q]) => { o.updateWorldMatrix(true,false); v.set(...q).applyMatrix4(o.matrixWorld).project(cam); return [(v.x+1)/2*innerWidth, (1-v.y)/2*innerHeight]; }); })();
-  top.position.z = open*1.5; bottom.position.z = -open*1.35; chips.position.z = open*.7;
+  // the parts come apart one after another (cover, back, chips), each with a small soft settle
+  const nowS = performance.now()/1000; opened.push([nowS, open]); while (opened.length > 2 && opened[1][0] < nowS - .6) opened.shift();
+  const was_ = at => { let v = opened[0][1]; for (const [time, o] of opened) { if (time > at) break; v = o; } return v; };
+  lids.forEach((p,i) => { const to = was_(nowS - i*.14);
+    if (calm) { p.x = open; p.v = 0; return; }
+    for (let left = Math.min(dt,.1); left > 0; left -= 1/120) { const h = Math.min(left,1/120); p.v += ((to - p.x)*120 - p.v*13.5)*h; p.x += p.v*h; } });
+  top.position.z = Math.max(-.02, lids[0].x)*1.5; bottom.position.z = -Math.max(-.02, lids[1].x)*1.35; chips.position.z = Math.max(-.02, lids[2].x)*.7;
   // roll about its own long axis as you scroll the side lane, settling to a full turn before it plugs in
   { const g = r('game'); if (!calm && g.top < 0) { let roll = Math.sin(-g.top/H*1.5)*.45 + Math.sin(t/1100)*.1*Math.min(1, -g.top/H*3);
       roll = lerp(roll, Math.round(roll/6.2832)*6.2832, ease(Math.min(1, (1 - contact.top/H)*1.5))); drive.rotateX(roll); } }
